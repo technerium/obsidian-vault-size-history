@@ -1,10 +1,6 @@
 import React, {useState} from "react";
 import {FileCategory} from "./Settings";
 import {publish} from "../events/CategoryUpdate";
-import {Button, Dialog} from "@mui/material";
-import {ColorResult} from "react-color";
-import reactCSS from "reactcss";
-import {CustomDialogActions, CustomDialogContent, CustomSketchPicker} from "./styled/ColorPickerElements";
 
 interface NewCategoryFormParams {
 	isMultiMatch: boolean
@@ -15,7 +11,6 @@ export function NewCategoryForm(props: NewCategoryFormParams) {
 	const [color, setColor] = useState('#0DAEED')
 	const [name, setName] = useState<string>('')
 	const [pattern, setPattern] = useState<string>('')
-	const [displayColorPicker, setDisplayColorPicker] = useState(false)
 
 	const saveCategory = () => {
 		publishCreate(name, pattern)
@@ -32,10 +27,6 @@ export function NewCategoryForm(props: NewCategoryFormParams) {
 			pattern: ptt
 		}
 		publish('create', fileCategory)
-	}
-
-	const onColorChange = (color: ColorResult) => {
-		setColor(color.hex)
 	}
 
 	const addAllFilesCategory = () => {
@@ -62,48 +53,13 @@ export function NewCategoryForm(props: NewCategoryFormParams) {
 		publishCreate('In ABC, DEF folders', ':in:[ABC:DEF]')
 	}
 
-	const handleClick = () => {
-		setDisplayColorPicker(!displayColorPicker);
-	};
-
-	const handleClose = () => {
-		setDisplayColorPicker(false);
-	};
-	const styles = reactCSS({
-		'default': {
-			color: {
-				width: '36px',
-				height: '14px',
-				borderRadius: '2px',
-				background: `${color}`,
-			},
-			swatch: {
-				padding: '5px',
-				background: '#fff',
-				borderRadius: '1px',
-				boxShadow: '0 0 0 1px rgba(0,0,0,.1)',
-				display: 'inline-block',
-				cursor: 'pointer',
-			},
-		},
-	});
-
-
 	return <>
 		<div className="technerium-vshp-settings-category-form">
 			<div className="technerium-vshp-settings-category-form-color">
-				<div style={styles.swatch} onClick={handleClick}>
-					<div style={styles.color}/>
-				</div>
-				<Dialog open={displayColorPicker} onClose={() => {
-				}}>
-					<CustomDialogContent>
-						<CustomSketchPicker color={color} onChange={onColorChange}/>
-					</CustomDialogContent>
-					<CustomDialogActions>
-						<Button onClick={handleClose}>Close</Button>
-					</CustomDialogActions>
-				</Dialog>
+				<input type="color"
+					   value={color}
+					   onChange={(e) => setColor(e.target.value)}
+					   aria-label="New category color"/>
 			</div>
 			<div className="technerium-vshp-settings-category-form-name">
 				<input type="text"
