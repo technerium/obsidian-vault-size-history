@@ -191,6 +191,8 @@ class GraphData {
 
 export class GraphModal extends Modal {
 	plugin: VaultSizeHistoryPlugin;
+	chart: echarts.ECharts | null = null;
+	resizeObserver: ResizeObserver | null = null;
 
 	constructor(app: App, plugin: VaultSizeHistoryPlugin) {
 		super(app);
@@ -362,6 +364,22 @@ export class GraphModal extends Modal {
 		type EChartsOption = echarts.EChartsOption;
 
 		let myChart = echarts.init(graphContainer);
+		this.chart = myChart
+
+		// ECharts measures the container only once, in init(). Themes can animate the modal
+		// open (e.g. Cyber Glow grows it from max-height: 0), so the size measured here may be
+		// tiny. Follow the container's real size instead.
+		// Resize on the next frame to avoid "ResizeObserver loop" errors.
+		let resizeFrame = 0
+		this.resizeObserver = new ResizeObserver(() => {
+			cancelAnimationFrame(resizeFrame)
+			resizeFrame = requestAnimationFrame(() => {
+				if (!myChart.isDisposed()) {
+					myChart.resize()
+				}
+			})
+		})
+		this.resizeObserver.observe(graphContainer)
 
 		const graphData = await this.getGraphData()
 		// console.log('graph data', graphData)
@@ -462,6 +480,10 @@ export class GraphModal extends Modal {
 	}
 
 	onClose() {
+		this.resizeObserver?.disconnect()
+		this.resizeObserver = null
+		this.chart?.dispose()
+		this.chart = null
 		let { contentEl } = this;
 		contentEl.empty();
 	}
